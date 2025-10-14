@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Registration Form</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #6a11cb, #2575fc);
+      color: white;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px;
+    }
+    h1 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    form {
+      background: rgba(255, 255, 255, 0.15);
+      padding: 20px;
+      border-radius: 10px;
+      width: 350px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    }
+    input, select, button {
+      width: 100%;
+      padding: 10px;
+      margin: 8px 0;
+      border: none;
+      border-radius: 5px;
+    }
+    input, select {
+      background-color: #fff;
+      color: #000;
+    }
+    button {
+      background-color: #00c6ff;
+      color: #fff;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    button:hover {
+      background-color: #0072ff;
+    }
+    #students {
+      margin-top: 30px;
+      width: 90%;
+      max-width: 600px;
+      background: rgba(255, 255, 255, 0.1);
+      padding: 15px;
+      border-radius: 10px;
+    }
+    table {
+      width: 100%;
+      color: white;
+      border-collapse: collapse;
+    }
+    th, td {
+      border: 1px solid white;
+      padding: 8px;
+      text-align: center;
+    }
+    th {
+      background-color: rgba(0,0,0,0.3);
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Student Registration Form</h1>
+
+  <form id="studentForm">
+    <input type="text" id="name" placeholder="Full Name" required>
+    <input type="number" id="age" placeholder="Age" required>
+    <input type="email" id="email" placeholder="Email" required>
+    <select id="course" required>
+      <option value="">Select Course</option>
+      <option value="BCA">BCA</option>
+      <option value="B.Tech">B.Tech</option>
+      <option value="B.Sc">B.Sc</option>
+      <option value="MBA">MBA</option>
+    </select>
+    <button type="submit">Register</button>
+  </form>
+
+  <div id="students">
+    <h2>Registered Students</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th><th>Age</th><th>Email</th><th>Course</th>
+        </tr>
+      </thead>
+      <tbody id="studentList"></tbody>
+    </table>
+  </div>
+
+  <!-- Firebase SDK -->
+  <script type="module">
+    // Import Firebase SDKs
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+    import { getDatabase, ref, push, onValue } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-database.js";
+
+    // TODO: Replace this config with your Firebase project credentials
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+      databaseURL: "https://YOUR_PROJECT_ID-default-rtdb.firebaseio.com",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_PROJECT_ID.appspot.com",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+
+    // Initialize Firebase
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    const form = document.getElementById('studentForm');
+    const studentList = document.getElementById('studentList');
+
+    // Add student data
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      const name = document.getElementById('name').value;
+      const age = document.getElementById('age').value;
+      const email = document.getElementById('email').value;
+      const course = document.getElementById('course').value;
+
+      const studentsRef = ref(db, 'students');
+      push(studentsRef, { name, age, email, course });
+
+      form.reset();
+      alert("Student Registered Successfully!");
+    });
+
+    // Retrieve student data
+    const studentsRef = ref(db, 'students');
+    onValue(studentsRef, (snapshot) => {
+      const data = snapshot.val();
+      studentList.innerHTML = '';
+      if (data) {
+        Object.values(data).forEach(student => {
+          const row = `<tr>
+                        <td>${student.name}</td>
+                        <td>${student.age}</td>
+                        <td>${student.email}</td>
+                        <td>${student.course}</td>
+                      </tr>`;
+          studentList.innerHTML += row;
+        });
+      }
+    });
+  </script>
+
+</body>
+</html>
