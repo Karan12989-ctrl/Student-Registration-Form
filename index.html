@@ -7,75 +7,138 @@
   <style>
     body {
       font-family: Arial, sans-serif;
-      background: linear-gradient(135deg, #6a11cb, #2575fc);
+      background: url('/6VP2JFUG3RGUPPLSKNL4ZXA3TY.webp') no-repeat center center/cover;
+      min-height: 100vh;
       color: white;
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 40px;
+      justify-content: center;
+      padding: 20px;
     }
+
     h1 {
       text-align: center;
-      margin-bottom: 20px;
+      margin-bottom: 25px;
+      text-shadow: 2px 2px 6px rgba(0, 0, 0, 0.6);
+      font-size: 2rem;
+      letter-spacing: 1px;
     }
+
     form {
-      background: rgba(255, 255, 255, 0.15);
-      padding: 20px;
-      border-radius: 10px;
-      width: 350px;
-      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
-    }
-    input, select, button {
+      background: rgba(0, 0, 0, 0.6);
+      padding: 30px 40px;
+      border-radius: 12px;
       width: 100%;
-      padding: 10px;
-      margin: 8px 0;
-      border: none;
-      border-radius: 5px;
+      max-width: 400px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+      backdrop-filter: blur(4px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
     }
+
+    label {
+      align-self: flex-start;
+      margin-top: 8px;
+      font-size: 15px;
+      margin-bottom: 4px;
+    }
+
     input, select {
-      background-color: #fff;
+      width: 100%;
+      padding: 12px;
+      margin-bottom: 15px;
+      border: none;
+      border-radius: 6px;
+      background-color: rgba(255, 255, 255, 0.95);
       color: #000;
+      font-size: 15px;
+      box-sizing: border-box;
+      transition: box-shadow 0.2s;
     }
+
+    input:focus, select:focus {
+      outline: none;
+      box-shadow: 0 0 8px #00c6ff;
+    }
+
     button {
+      width: 100%;
       background-color: #00c6ff;
       color: #fff;
-      cursor: pointer;
+      border: none;
+      padding: 12px;
+      border-radius: 6px;
+      font-size: 16px;
       font-weight: bold;
+      cursor: pointer;
+      transition: all 0.3s;
+      margin-top: 10px;
     }
+
     button:hover {
       background-color: #0072ff;
+      transform: scale(1.03);
     }
+
     #students {
-      margin-top: 30px;
+      margin-top: 40px;
       width: 90%;
-      max-width: 600px;
-      background: rgba(255, 255, 255, 0.1);
-      padding: 15px;
-      border-radius: 10px;
+      max-width: 700px;
+      background: rgba(0, 0, 0, 0.65);
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
     }
+
+    #students h2 {
+      text-align: center;
+      margin-bottom: 15px;
+      text-shadow: 1px 1px 3px rgba(0,0,0,0.5);
+    }
+
     table {
       width: 100%;
       color: white;
       border-collapse: collapse;
     }
+
     th, td {
-      border: 1px solid white;
-      padding: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      padding: 10px;
       text-align: center;
+      font-size: 14px;
     }
+
     th {
-      background-color: rgba(0,0,0,0.3);
+      background-color: rgba(255, 255, 255, 0.15);
+      font-weight: bold;
+    }
+
+    @media (max-width: 500px) {
+      form {
+        width: 90%;
+        padding: 20px;
+      }
     }
   </style>
 </head>
 <body>
 
-  <h1>Student Registration Form</h1>
+  <h1>🎓 Student Registration Form</h1>
 
   <form id="studentForm">
-    <input type="text" id="name" placeholder="Full Name" required>
-    <input type="number" id="age" placeholder="Age" required>
-    <input type="email" id="email" placeholder="Email" required>
+    <label for="name">Full Name</label>
+    <input type="text" id="name" placeholder="Enter your full name" required>
+
+    <label for="age">Age</label>
+    <input type="number" id="age" placeholder="Enter your age" required>
+
+    <label for="email">Email</label>
+    <input type="email" id="email" placeholder="Enter your email" required>
+
+    <label for="course">Course</label>
     <select id="course" required>
       <option value="">Select Course</option>
       <option value="BCA">BCA</option>
@@ -83,11 +146,12 @@
       <option value="B.Sc">B.Sc</option>
       <option value="MBA">MBA</option>
     </select>
+
     <button type="submit">Register</button>
   </form>
 
   <div id="students">
-    <h2>Registered Students</h2>
+    <h2>📋 Registered Students</h2>
     <table>
       <thead>
         <tr>
@@ -100,11 +164,10 @@
 
   <!-- Firebase SDK -->
   <script type="module">
-    // Import Firebase SDKs
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
     import { getDatabase, ref, push, onValue } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-database.js";
 
-    // TODO: Replace this config with your Firebase project credentials
+    // Replace with your Firebase project credentials
     const firebaseConfig = {
       apiKey: "YOUR_API_KEY",
       authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
@@ -115,7 +178,6 @@
       appId: "YOUR_APP_ID"
     };
 
-    // Initialize Firebase
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
 
@@ -135,7 +197,7 @@
       push(studentsRef, { name, age, email, course });
 
       form.reset();
-      alert("Student Registered Successfully!");
+      alert("✅ Student Registered Successfully!");
     });
 
     // Retrieve student data
