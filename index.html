@@ -7,22 +7,21 @@
   <style>
     body {
       font-family: Arial, sans-serif;
-      background: url('/6VP2JFUG3RGUPPLSKNL4ZXA3TY.webp') no-repeat center center/cover;
+      background: url('Student.webp') no-repeat center center/cover;
       min-height: 100vh;
       color: white;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      padding: 20px;
+      justify-content: flex-start;
+      padding: 40px 20px;
     }
 
     h1 {
       text-align: center;
       margin-bottom: 25px;
       text-shadow: 2px 2px 6px rgba(0, 0, 0, 0.6);
-      font-size: 2rem;
-      letter-spacing: 1px;
+      font-size: 2.2rem;
     }
 
     form {
@@ -30,24 +29,21 @@
       padding: 30px 40px;
       border-radius: 12px;
       width: 100%;
-      max-width: 400px;
+      max-width: 420px;
       box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
-      backdrop-filter: blur(4px);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
+      backdrop-filter: blur(5px);
     }
 
     label {
-      align-self: flex-start;
-      margin-top: 8px;
+      display: block;
+      margin-top: 10px;
       font-size: 15px;
-      margin-bottom: 4px;
     }
 
     input, select {
       width: 100%;
       padding: 12px;
+      margin-top: 5px;
       margin-bottom: 15px;
       border: none;
       border-radius: 6px;
@@ -82,9 +78,15 @@
       transform: scale(1.03);
     }
 
+    .message {
+      text-align: center;
+      margin-top: 10px;
+      font-weight: bold;
+    }
+
     #students {
       margin-top: 40px;
-      width: 90%;
+      width: 100%;
       max-width: 700px;
       background: rgba(0, 0, 0, 0.65);
       padding: 20px;
@@ -95,7 +97,7 @@
     #students h2 {
       text-align: center;
       margin-bottom: 15px;
-      text-shadow: 1px 1px 3px rgba(0,0,0,0.5);
+      text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.5);
     }
 
     table {
@@ -115,17 +117,9 @@
       background-color: rgba(255, 255, 255, 0.15);
       font-weight: bold;
     }
-
-    @media (max-width: 500px) {
-      form {
-        width: 90%;
-        padding: 20px;
-      }
-    }
   </style>
 </head>
 <body>
-
   <h1>🎓 Student Registration Form</h1>
 
   <form id="studentForm">
@@ -133,7 +127,7 @@
     <input type="text" id="name" placeholder="Enter your full name" required>
 
     <label for="age">Age</label>
-    <input type="number" id="age" placeholder="Enter your age" required>
+    <input type="number" id="age" placeholder="Enter your age" min="1" max="150" required>
 
     <label for="email">Email</label>
     <input type="email" id="email" placeholder="Enter your email" required>
@@ -148,6 +142,7 @@
     </select>
 
     <button type="submit">Register</button>
+    <div id="message" class="message"></div>
   </form>
 
   <div id="students">
@@ -158,66 +153,90 @@
           <th>Name</th><th>Age</th><th>Email</th><th>Course</th>
         </tr>
       </thead>
-      <tbody id="studentList"></tbody>
+      <tbody id="studentList">
+        <tr><td colspan="4">No students yet...</td></tr>
+      </tbody>
     </table>
   </div>
 
-  <!-- Firebase SDK -->
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
-    import { getDatabase, ref, push, onValue } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-database.js";
+    // Firebase SDK imports
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.4.0/firebase-app.js";
+    import { getFirestore, collection, addDoc, getDocs, onSnapshot } from "https://www.gstatic.com/firebasejs/12.4.0/firebase-firestore.js";
 
-    // Replace with your Firebase project credentials
+    // Firebase configuration
     const firebaseConfig = {
-      apiKey: "YOUR_API_KEY",
-      authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-      databaseURL: "https://YOUR_PROJECT_ID-default-rtdb.firebaseio.com",
-      projectId: "YOUR_PROJECT_ID",
-      storageBucket: "YOUR_PROJECT_ID.appspot.com",
-      messagingSenderId: "YOUR_SENDER_ID",
-      appId: "YOUR_APP_ID"
+      apiKey: "AIzaSyARblP_SV0KwtXOD7fQOhgKmCMYLiKCwa4",
+      authDomain: "student-form-23cb3.firebaseapp.com",
+      projectId: "student-form-23cb3",
+      storageBucket: "student-form-23cb3.firebasestorage.app",
+      messagingSenderId: "306727396201",
+      appId: "1:306727396201:web:41a1d24da0ddf74a2a13f8",
+      measurementId: "G-VDVB94RCFV"
     };
 
+    // Initialize Firebase
     const app = initializeApp(firebaseConfig);
-    const db = getDatabase(app);
+    const db = getFirestore(app);
 
     const form = document.getElementById('studentForm');
+    const message = document.getElementById('message');
     const studentList = document.getElementById('studentList');
 
-    // Add student data
-    form.addEventListener('submit', (e) => {
+    // Add new student to Firestore
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
 
-      const name = document.getElementById('name').value;
-      const age = document.getElementById('age').value;
-      const email = document.getElementById('email').value;
-      const course = document.getElementById('course').value;
+      const name = form.name.value.trim();
+      const age = form.age.value.trim();
+      const email = form.email.value.trim();
+      const course = form.course.value;
 
-      const studentsRef = ref(db, 'students');
-      push(studentsRef, { name, age, email, course });
+      if (!name || !age || !email || !course) {
+        message.textContent = "⚠️ Please fill all fields!";
+        message.style.color = "yellow";
+        return;
+      }
 
-      form.reset();
-      alert("✅ Student Registered Successfully!");
-    });
-
-    // Retrieve student data
-    const studentsRef = ref(db, 'students');
-    onValue(studentsRef, (snapshot) => {
-      const data = snapshot.val();
-      studentList.innerHTML = '';
-      if (data) {
-        Object.values(data).forEach(student => {
-          const row = `<tr>
-                        <td>${student.name}</td>
-                        <td>${student.age}</td>
-                        <td>${student.email}</td>
-                        <td>${student.course}</td>
-                      </tr>`;
-          studentList.innerHTML += row;
+      try {
+        await addDoc(collection(db, "students"), {
+          name,
+          age: parseInt(age),
+          email,
+          course,
+          timestamp: new Date()
         });
+
+        message.textContent = "✅ Student Registered Successfully!";
+        message.style.color = "lightgreen";
+        form.reset();
+      } catch (error) {
+        console.error("Error adding student:", error);
+        message.textContent = "❌ Error adding student!";
+        message.style.color = "red";
       }
     });
-  </script>
 
+    // Realtime update of student list
+    onSnapshot(collection(db, "students"), (snapshot) => {
+      studentList.innerHTML = "";
+      if (snapshot.empty) {
+        studentList.innerHTML = "<tr><td colspan='4'>No students registered yet.</td></tr>";
+        return;
+      }
+      snapshot.forEach((doc) => {
+        const student = doc.data();
+        const row = `
+          <tr>
+            <td>${student.name}</td>
+            <td>${student.age}</td>
+            <td>${student.email}</td>
+            <td>${student.course}</td>
+          </tr>
+        `;
+        studentList.innerHTML += row;
+      });
+    });
+  </script>
 </body>
 </html>
