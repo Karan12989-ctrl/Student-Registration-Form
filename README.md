@@ -62,7 +62,7 @@ Clone or download this repository
 
 bash
 Copy code
-git clone https://github.com/yourusername/student-registration-form.git
+git clone (https://karanprajapati15.github.io/Student-Registration-Form/)
 Open the folder and launch index.html in your browser
 
 Fill in the form and click Register
